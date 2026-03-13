@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sanskrit 2nd Person Pronoun Drill — yuṣmad</title>
+<title>Sanskrit 3rd Person Pronoun Drill — tad</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Inter:wght@400;600;700&display=swap');
 
   :root {
     --bg: #0f0e17; --surface: #1a1930; --card: #232244;
-    --accent: #38b6e8; --accent2: #6ec1ff; --correct: #4ade80;
+    --accent: #c084fc; --accent2: #a855f7; --correct: #4ade80;
     --wrong: #f87171; --text: #ece7e1; --muted: #8b8a9a;
+    --masc: #60a5fa; --fem: #f472b6; --neut: #a3e635;
     --deva: 'Noto Sans Devanagari', sans-serif;
     --ui: 'Inter', system-ui, sans-serif;
   }
@@ -22,7 +23,22 @@
   }
   h1 { font-size:1.6rem; margin:0.8rem 0 0.2rem; color:var(--accent); text-align:center; }
   h1 span { font-family:var(--deva); font-size:1.8rem; }
-  .subtitle { color:var(--muted); font-size:0.85rem; margin-bottom:1rem; text-align:center; }
+  .subtitle { color:var(--muted); font-size:0.85rem; margin-bottom:0.8rem; text-align:center; }
+
+  .gender-bar { display:flex; gap:0.4rem; margin-bottom:0.8rem; justify-content:center; flex-wrap:wrap; }
+  .gender-bar button {
+    padding:0.4rem 1.2rem; border:2px solid #444; background:transparent;
+    border-radius:0.5rem; font-weight:600; cursor:pointer;
+    font-size:0.82rem; transition:all .2s; font-family:var(--ui);
+  }
+  .gender-bar button[data-g="m"] { color:var(--masc); border-color:var(--masc); }
+  .gender-bar button[data-g="f"] { color:var(--fem); border-color:var(--fem); }
+  .gender-bar button[data-g="n"] { color:var(--neut); border-color:var(--neut); }
+  .gender-bar button[data-g="all"] { color:var(--accent); border-color:var(--accent); }
+  .gender-bar button[data-g="m"].active { background:var(--masc); color:var(--bg); }
+  .gender-bar button[data-g="f"].active { background:var(--fem); color:var(--bg); }
+  .gender-bar button[data-g="n"].active { background:var(--neut); color:var(--bg); }
+  .gender-bar button[data-g="all"].active { background:var(--accent); color:var(--bg); }
 
   .tabs { display:flex; gap:0.4rem; margin-bottom:1.2rem; flex-wrap:wrap; justify-content:center; }
   .tabs button {
@@ -36,13 +52,14 @@
 
   .game-area {
     background:var(--card); border-radius:1rem; padding:1.5rem;
-    width:100%; max-width:580px; min-height:340px;
+    width:100%; max-width:620px; min-height:340px;
     display:flex; flex-direction:column; align-items:center;
     box-shadow: 0 8px 30px rgba(0,0,0,.4); position:relative;
   }
   .prompt-label { color:var(--muted); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.3rem; }
   .prompt-case { font-size:1.1rem; font-weight:700; color:var(--accent); margin-bottom:0.2rem; }
-  .prompt-number { font-size:0.95rem; color:var(--text); margin-bottom:1rem; }
+  .prompt-number { font-size:0.95rem; color:var(--text); margin-bottom:0.3rem; }
+  .prompt-gender { font-size:0.85rem; font-weight:600; margin-bottom:0.8rem; }
   .deva { font-family:var(--deva); font-size:2.4rem; font-weight:700; color:#fff; margin:0.5rem 0; line-height:1.4; }
   .iast { font-size:1.3rem; color:var(--accent); font-style:italic; margin-bottom:0.8rem; }
 
@@ -82,8 +99,8 @@
   .feedback.ok { color:var(--correct); }
   .feedback.nope { color:var(--wrong); }
 
-  .hud { display:flex; justify-content:space-between; width:100%; max-width:580px; margin-bottom:0.5rem; font-size:0.8rem; color:var(--muted); }
-  .progress-bar { width:100%; max-width:580px; height:6px; background:var(--surface); border-radius:3px; margin-bottom:0.7rem; overflow:hidden; }
+  .hud { display:flex; justify-content:space-between; width:100%; max-width:620px; margin-bottom:0.5rem; font-size:0.8rem; color:var(--muted); }
+  .progress-bar { width:100%; max-width:620px; height:6px; background:var(--surface); border-radius:3px; margin-bottom:0.7rem; overflow:hidden; }
   .progress-bar .fill { height:100%; background:var(--accent); transition:width .3s; border-radius:3px; }
 
   .next-btn {
@@ -93,11 +110,20 @@
   }
 
   .ref-toggle { margin-top:1rem; color:var(--accent); cursor:pointer; font-size:0.85rem; text-decoration:underline; }
-  table.ref { width:100%; max-width:650px; border-collapse:collapse; margin-top:0.5rem; font-size:0.82rem; }
+  .ref-area { width:100%; max-width:680px; margin-top:0.5rem; }
+  .ref-gender-tabs { display:flex; gap:0.3rem; margin-bottom:0.5rem; justify-content:center; }
+  .ref-gender-tabs button {
+    padding:0.3rem 1rem; border:1px solid #444; background:transparent;
+    border-radius:0.4rem; font-size:0.78rem; cursor:pointer; font-family:var(--ui); font-weight:600;
+  }
+  .ref-gender-tabs button[data-rg="m"] { color:var(--masc); }
+  .ref-gender-tabs button[data-rg="f"] { color:var(--fem); }
+  .ref-gender-tabs button[data-rg="n"] { color:var(--neut); }
+  .ref-gender-tabs button.active { background:#333; }
+  table.ref { width:100%; border-collapse:collapse; font-size:0.82rem; }
   table.ref th, table.ref td { border:1px solid #333; padding:0.4rem 0.5rem; text-align:center; }
   table.ref th { background:var(--surface); color:var(--accent); }
   table.ref .d { font-family:var(--deva); font-size:0.95rem; }
-  table.ref .enc { color:#6ec1ff; font-size:0.75rem; display:block; margin-top:2px; }
 
   .hidden { display:none !important; }
 
@@ -108,36 +134,27 @@
   }
   .char-help button:hover { border-color:var(--accent); }
 
-  .emoji { font-size:1.4rem; margin-bottom:0.2rem; }
-
-  /* ===== WRITE TABLE MODE ===== */
+  /* WRITE TABLE */
   .write-wrap { width:100%; }
   .write-grid {
     display:grid;
-    grid-template-columns: minmax(0,130px) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
-    border:1px solid #444; border-radius:0.5rem; overflow:hidden; font-size:0.82rem;
-    width:100%;
+    grid-template-columns: minmax(0,110px) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+    border:1px solid #444; border-radius:0.5rem; overflow:hidden; font-size:0.82rem; width:100%;
   }
   .write-grid .wh {
     background:var(--surface); padding:0.5rem; font-weight:600; font-size:0.75rem;
     color:var(--accent); border-bottom:1px solid #444; text-align:center;
   }
-  .write-grid .wc {
-    border-bottom:1px solid #333; border-left:1px solid #333;
-    padding:0;
-  }
+  .write-grid .wc { border-bottom:1px solid #333; border-left:1px solid #333; padding:0; }
   .write-grid .wc.label {
     padding:0.5rem; font-weight:600; font-size:0.72rem; color:var(--muted);
     display:flex; align-items:center; border-left:none;
   }
-  .write-grid .wc.label.enc-label { font-style:italic; font-size:0.68rem; color:#6ec1ff; }
-  .write-grid .wc.empty-enc { background:var(--surface); }
   .write-grid input {
     width:100%; border:none; background:transparent; font-size:0.85rem;
-    padding:0.5rem; color:var(--text); outline:none; font-family:var(--ui);
-    text-align:center;
+    padding:0.5rem; color:var(--text); outline:none; font-family:var(--ui); text-align:center;
   }
-  .write-grid input:focus { background:rgba(56,182,232,0.1); }
+  .write-grid input:focus { background:rgba(192,132,252,0.1); }
   .write-grid input.w-ok { background:rgba(74,222,128,0.15); color:var(--correct); }
   .write-grid input.w-no { background:rgba(248,113,113,0.15); color:var(--wrong); }
 
@@ -149,9 +166,18 @@
   }
   .write-btns button:hover { background:var(--accent); color:var(--bg); }
 
-  .write-toggles { display:flex; gap:1rem; margin-bottom:0.8rem; flex-wrap:wrap; justify-content:center; }
-  .write-toggles label { font-size:0.8rem; color:var(--muted); display:flex; align-items:center; gap:0.4rem; cursor:pointer; }
-  .write-toggles input[type=checkbox] { accent-color:var(--accent); width:15px; height:15px; }
+  .write-gender-tabs { display:flex; gap:0.4rem; margin-bottom:0.8rem; justify-content:center; }
+  .write-gender-tabs button {
+    padding:0.35rem 1rem; border:2px solid #444; background:transparent;
+    border-radius:0.5rem; font-weight:600; cursor:pointer; font-size:0.8rem;
+    font-family:var(--ui); transition:all .15s;
+  }
+  .write-gender-tabs button[data-wg="m"] { color:var(--masc); border-color:var(--masc); }
+  .write-gender-tabs button[data-wg="f"] { color:var(--fem); border-color:var(--fem); }
+  .write-gender-tabs button[data-wg="n"] { color:var(--neut); border-color:var(--neut); }
+  .write-gender-tabs button.active[data-wg="m"] { background:var(--masc); color:var(--bg); }
+  .write-gender-tabs button.active[data-wg="f"] { background:var(--fem); color:var(--bg); }
+  .write-gender-tabs button.active[data-wg="n"] { background:var(--neut); color:var(--bg); }
 
   .write-char-help { display:flex; flex-wrap:wrap; gap:0.25rem; margin-bottom:0.8rem; justify-content:center; }
   .write-char-help button {
@@ -161,7 +187,7 @@
   .write-char-help button:hover { border-color:var(--accent); }
 
   @media (max-width:500px) {
-    .write-grid { font-size:0.72rem; grid-template-columns:minmax(0,90px) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); }
+    .write-grid { font-size:0.72rem; grid-template-columns:minmax(0,80px) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); }
     .write-grid input { font-size:0.75rem; padding:0.35rem; }
     .game-area { padding:1rem; }
   }
@@ -169,8 +195,15 @@
 </head>
 <body>
 
-<h1><span>युष्मद्</span> — yuṣmad Drill</h1>
-<p class="subtitle">Master the Sanskrit 2nd person pronoun across all vibhaktis</p>
+<h1><span>तद्</span> — tad Drill</h1>
+<p class="subtitle">Master the Sanskrit 3rd person pronoun across all vibhaktis and genders</p>
+
+<div class="gender-bar" id="genderBar">
+  <button data-g="m" class="active" onclick="setGender('m')">&#x2642;&#xFE0F; Masculine</button>
+  <button data-g="f" onclick="setGender('f')">&#x2640;&#xFE0F; Feminine</button>
+  <button data-g="n" onclick="setGender('n')">&#x26A7; Neuter</button>
+  <button data-g="all" onclick="setGender('all')">All genders</button>
+</div>
 
 <div class="tabs" id="tabBar">
   <button class="active" onclick="setMode('flash')">&#x1F4C7; Flashcards</button>
@@ -188,7 +221,14 @@
 <div class="game-area" id="gameArea"></div>
 
 <p class="ref-toggle" id="refToggle" onclick="toggleRef()">&#x25B6; Show full paradigm table</p>
-<table class="ref hidden" id="refTable"></table>
+<div class="ref-area hidden" id="refArea">
+  <div class="ref-gender-tabs" id="refGenderTabs">
+    <button data-rg="m" class="active" onclick="setRefGender('m')">Masculine</button>
+    <button data-rg="f" onclick="setRefGender('f')">Feminine</button>
+    <button data-rg="n" onclick="setRefGender('n')">Neuter</button>
+  </div>
+  <table class="ref" id="refTable"></table>
+</div>
 
 <script>
 const CASES = [
@@ -202,78 +242,100 @@ const CASES = [
 ];
 const CASE_SHORT = ['Nom','Acc','Inst','Dat','Abl','Gen','Loc'];
 const NUMBERS = ['Singular','Dual','Plural'];
+const GENDERS = {m:'Masculine',f:'Feminine',n:'Neuter'};
+const G_COLORS = {m:'var(--masc)',f:'var(--fem)',n:'var(--neut)'};
 
-// [IAST, Devanāgarī]  — s kept, no visarga conversion
-const FORMS = [
-  [['tvam','त्वम्'],    ['yuvām','युवाम्'],     ['yūyam','यूयम्']],
-  [['tvām','त्वाम्'],   ['yuvām','युवाम्'],     ['yuṣmān','युष्मान्']],
-  [['tvayā','त्वया'],   ['yuvābhyām','युवाभ्याम्'],['yuṣmābhis','युष्माभिस्']],
-  [['tubhyam','तुभ्यम्'],['yuvābhyām','युवाभ्याम्'],['yuṣmabhyam','युष्मभ्यम्']],
-  [['tvat','त्वत्'],    ['yuvābhyām','युवाभ्याम्'],['yuṣmat','युष्मत्']],
-  [['tava','तव'],       ['yuvayos','युवयोस्'],   ['yuṣmākam','युष्माकम्']],
-  [['tvayi','त्वयि'],   ['yuvayos','युवयोस्'],   ['yuṣmāsu','युष्मासु']]
+// [IAST, Devanāgarī] — s kept, no visarga
+const M = [
+  [['sas','सस्'],      ['tau','तौ'],        ['te','ते']],
+  [['tam','तम्'],      ['tau','तौ'],        ['tān','तान्']],
+  [['tena','तेन'],     ['tābhyām','ताभ्याम्'],['tais','तैस्']],
+  [['tasmai','तस्मै'], ['tābhyām','ताभ्याम्'],['tebhyas','तेभ्यस्']],
+  [['tasmāt','तस्मात्'],['tābhyām','ताभ्याम्'],['tebhyas','तेभ्यस्']],
+  [['tasya','तस्य'],   ['tayos','तयोस्'],    ['teṣām','तेषाम्']],
+  [['tasmin','तस्मिन्'],['tayos','तयोस्'],    ['teṣu','तेषु']]
 ];
 
-// Enclitics: [cas][num] or null — s kept
-const ENCL = [
-  [null, null, null],
-  [['tvā','त्वा'], ['vām','वाम्'], ['vas','वस्']],
-  [null, null, null],
-  [['te','ते'],    ['vām','वाम्'], ['vas','वस्']],
-  [null, null, null],
-  [['te','ते'],    ['vām','वाम्'], ['vas','वस्']],
-  [null, null, null]
+const F = [
+  [['sā','सा'],        ['te','ते'],         ['tās','तास्']],
+  [['tām','ताम्'],     ['te','ते'],         ['tās','तास्']],
+  [['tayā','तया'],     ['tābhyām','ताभ्याम्'],['tābhis','ताभिस्']],
+  [['tasyai','तस्यै'], ['tābhyām','ताभ्याम्'],['tābhyas','ताभ्यस्']],
+  [['tasyās','तस्यास्'],['tābhyām','ताभ्याम्'],['tābhyas','ताभ्यस्']],
+  [['tasyās','तस्यास्'],['tayos','तयोस्'],    ['tāsām','तासाम्']],
+  [['tasyām','तस्याम्'],['tayos','तयोस्'],    ['tāsu','तासु']]
 ];
 
+const N = [
+  [['tat','तत्'],      ['te','ते'],         ['tāni','तानि']],
+  [['tat','तत्'],      ['te','ते'],         ['tāni','तानि']],
+  [['tena','तेन'],     ['tābhyām','ताभ्याम्'],['tais','तैस्']],
+  [['tasmai','तस्मै'], ['tābhyām','ताभ्याम्'],['tebhyas','तेभ्यस्']],
+  [['tasmāt','तस्मात्'],['tābhyām','ताभ्याम्'],['tebhyas','तेभ्यस्']],
+  [['tasya','तस्य'],   ['tayos','तयोस्'],    ['teṣām','तेषाम्']],
+  [['tasmin','तस्मिन्'],['tayos','तयोस्'],    ['teṣu','तेषु']]
+];
+
+const ALL_DATA = {m:M, f:F, n:N};
 const IAST_CHARS = ['ā','ī','ū','ṛ','ṝ','ḷ','ṃ','ḥ','ṅ','ñ','ṭ','ḍ','ṇ','ś','ṣ'];
 
 let mode = 'flash';
+let gender = 'm';
 let deck = [];
 let idx = 0;
 let score = 0;
 let total = 0;
-let includeEncl = false;
-let writeShowEncl = false;
+let refGender = 'm';
+let writeGender = 'm';
 let activeInput = null;
 
-function buildDeck(shuffle_deck=true) {
+function shuffle(a) {
+  let b=[...a]; for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b;
+}
+
+function buildDeck(doShuffle=true) {
   deck = [];
-  for (let c=0;c<7;c++) for (let n=0;n<3;n++) {
-    deck.push({cas:c, num:n, iast:FORMS[c][n][0], deva:FORMS[c][n][1], isEnc:false});
-    if (includeEncl && ENCL[c][n]) {
-      deck.push({cas:c, num:n, iast:ENCL[c][n][0], deva:ENCL[c][n][1], isEnc:true});
+  let genders = gender==='all' ? ['m','f','n'] : [gender];
+  genders.forEach(g => {
+    let D = ALL_DATA[g];
+    for(let c=0;c<7;c++) for(let n=0;n<3;n++) {
+      deck.push({cas:c, num:n, iast:D[c][n][0], deva:D[c][n][1], g:g});
     }
-  }
-  if (shuffle_deck) { for(let i=deck.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]; } }
+  });
+  if (doShuffle) deck = shuffle(deck);
   idx=0; score=0; total=0; updateHUD();
 }
 
 function updateHUD() {
-  const hudL = document.getElementById('hudLeft');
-  const hudR = document.getElementById('hudRight');
-  const prog = document.getElementById('progFill');
   const hudRow = document.getElementById('hudRow');
   const progBar = document.getElementById('progBar');
-  if (mode==='write') {
-    hudRow.style.display='none'; progBar.style.display='none';
-    return;
-  }
+  if (mode==='write') { hudRow.style.display='none'; progBar.style.display='none'; return; }
   hudRow.style.display='flex'; progBar.style.display='block';
-  hudL.textContent = `Card ${Math.min(idx+1,deck.length)} / ${deck.length}`;
-  hudR.textContent = mode==='flash' ? 'Tap card to flip' : `Score: ${score} / ${total}`;
-  prog.style.width = `${(idx/deck.length)*100}%`;
+  document.getElementById('hudLeft').textContent = `Card ${Math.min(idx+1,deck.length)} / ${deck.length}`;
+  document.getElementById('hudRight').textContent = mode==='flash' ? 'Tap card to flip' : `Score: ${score} / ${total}`;
+  document.getElementById('progFill').style.width = `${(idx/deck.length)*100}%`;
+}
+
+function setGender(g) {
+  gender = g;
+  document.querySelectorAll('.gender-bar button').forEach(b => b.classList.toggle('active', b.dataset.g===g));
+  if (mode!=='write') { buildDeck(); render(); }
+  else render();
 }
 
 function setMode(m) {
   mode = m;
-  const btns = document.querySelectorAll('.tabs button');
   const labels = ['flash','mc','type','write'];
-  btns.forEach((b,i) => b.classList.toggle('active', labels[i]===m));
-  if (m !== 'write') buildDeck();
+  document.querySelectorAll('.tabs button').forEach((b,i) => b.classList.toggle('active', labels[i]===m));
+  if (m!=='write') buildDeck();
   render();
 }
 
 function cur() { return deck[idx]; }
+
+function genderLabel(g) {
+  return `<span style="color:${G_COLORS[g]}">${GENDERS[g]}</span>`;
+}
 
 function render() {
   const area = document.getElementById('gameArea');
@@ -287,24 +349,21 @@ function render() {
   if (mode==='type') { const inp=document.getElementById('typeIn'); if(inp) inp.focus(); }
 }
 
-function encTag(c) { return c.isEnc ? '<span style="color:#6ec1ff;font-size:0.8rem;display:block;">enclitic form</span>' : ''; }
-
 function renderFlash(c) {
   return `<div class="flash-card" onclick="this.classList.toggle('flipped')">
     <div class="question-side" style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;">
       <p class="prompt-label">What is the form for</p>
       <p class="prompt-case">${CASES[c.cas]}</p>
       <p class="prompt-number">${NUMBERS[c.num]}</p>
-      ${encTag(c)}
-      <p style="font-size:3rem;margin:1rem 0;">&#x1F914;</p>
+      <p class="prompt-gender">${genderLabel(c.g)}</p>
+      <p style="font-size:3rem;margin:0.5rem 0;">&#x1F914;</p>
       <p class="flip-hint">tap to reveal</p>
     </div>
     <div class="answer-side">
       <p class="prompt-case">${CASES[c.cas]} &middot; ${NUMBERS[c.num]}</p>
-      ${encTag(c)}
+      <p class="prompt-gender">${genderLabel(c.g)}</p>
       <p class="deva">${c.deva}</p>
       <p class="iast">${c.iast}</p>
-      <p class="emoji">&#x2705;</p>
       <button class="next-btn" onclick="event.stopPropagation();advance()">Next &#x2192;</button>
     </div>
   </div>`;
@@ -315,9 +374,9 @@ function renderMC(c) {
   return `<p class="prompt-label">Choose the correct form</p>
     <p class="prompt-case">${CASES[c.cas]}</p>
     <p class="prompt-number">${NUMBERS[c.num]}</p>
-    ${encTag(c)}
+    <p class="prompt-gender">${genderLabel(c.g)}</p>
     <div class="mc-options">${opts.map((o,i)=>`
-      <button onclick="checkMC(this,${o.iast===c.iast})" id="mc${i}">
+      <button onclick="checkMC(this,${o.iast===c.iast && o.g===c.g})" id="mc${i}">
         <span class="opt-deva">${o.deva}</span>${o.iast}
       </button>`).join('')}
     </div>
@@ -329,10 +388,9 @@ function renderType(c) {
   return `<p class="prompt-label">Type the IAST form for</p>
     <p class="prompt-case">${CASES[c.cas]}</p>
     <p class="prompt-number">${NUMBERS[c.num]}</p>
-    ${encTag(c)}
-    <p style="color:var(--muted);font-size:0.78rem;margin-top:0.5rem;">Devanāgarī hint: <span class="deva" style="font-size:1.4rem;">${c.deva}</span></p>
+    <p class="prompt-gender">${genderLabel(c.g)}</p>
     <input class="type-input" id="typeIn" autocomplete="off" autocapitalize="off" spellcheck="false"
-      onkeydown="if(event.key==='Enter')checkType()" placeholder="e.g. tvam" />
+      onkeydown="if(event.key==='Enter')checkType()" placeholder="e.g. sas" />
     <div class="char-help">
       ${IAST_CHARS.map(ch=>`<button onclick="insertChar('typeIn','${ch}')">${ch}</button>`).join('')}
     </div>
@@ -352,33 +410,25 @@ function renderDone() {
   </div>`;
 }
 
-// ===== WRITE TABLE MODE =====
+// ===== WRITE TABLE =====
 function renderWriteTable() {
   let h = '<div class="write-wrap">';
   h += '<p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.8rem;text-align:center;">Fill in every cell from memory, then check your work.</p>';
-  h += '<div class="write-toggles"><label><input type="checkbox" id="wEncToggle" '+(writeShowEncl?'checked':'')+' /> Include enclitic rows</label></div>';
+  h += '<div class="write-gender-tabs">';
+  ['m','f','n'].forEach(g => {
+    h += `<button data-wg="${g}" ${writeGender===g?'class="active"':''} onclick="setWriteGender('${g}')">${GENDERS[g]}</button>`;
+  });
+  h += '</div>';
   h += '<div class="write-char-help">';
   IAST_CHARS.forEach(ch => { h += `<button onclick="insertCharWrite('${ch}')">${ch}</button>`; });
   h += '</div>';
+  let D = ALL_DATA[writeGender];
   h += '<div class="write-grid">';
   h += '<div class="wh">Case</div><div class="wh">Singular</div><div class="wh">Dual</div><div class="wh">Plural</div>';
   for (let c=0;c<7;c++) {
     h += `<div class="wc label">${CASE_SHORT[c]}</div>`;
     for (let n=0;n<3;n++) {
-      h += `<div class="wc"><input type="text" data-ans="${FORMS[c][n][0]}" /></div>`;
-    }
-    if (writeShowEncl) {
-      let hasAny = ENCL[c].some(e=>e!==null);
-      if (hasAny) {
-        h += '<div class="wc label enc-label">&#x21B3; encl.</div>';
-        for (let n=0;n<3;n++) {
-          if (ENCL[c][n]) {
-            h += `<div class="wc"><input type="text" data-ans="${ENCL[c][n][0]}" /></div>`;
-          } else {
-            h += '<div class="wc empty-enc"></div>';
-          }
-        }
-      }
+      h += `<div class="wc"><input type="text" data-ans="${D[c][n][0]}" /></div>`;
     }
   }
   h += '</div>';
@@ -390,9 +440,9 @@ function renderWriteTable() {
   return h;
 }
 
+function setWriteGender(g) { writeGender=g; render(); }
+
 function wireWrite() {
-  const tog = document.getElementById('wEncToggle');
-  if (tog) tog.onchange = function(){ writeShowEncl=this.checked; render(); };
   document.querySelectorAll('.write-grid input').forEach(inp => {
     inp.addEventListener('focus', function(){ activeInput=this; });
   });
@@ -408,8 +458,7 @@ function insertCharWrite(ch) {
 
 function writeCheck() {
   document.querySelectorAll('.write-grid input[data-ans]').forEach(inp => {
-    const v = inp.value.trim().toLowerCase();
-    const a = inp.dataset.ans.toLowerCase();
+    const v=inp.value.trim().toLowerCase(), a=inp.dataset.ans.toLowerCase();
     inp.className = v===a ? 'w-ok' : 'w-no';
   });
 }
@@ -422,25 +471,31 @@ function writeReveal() {
 
 // ===== QUIZ LOGIC =====
 function getDistractors(c) {
-  let pool = deck.filter(d => d.iast!==c.iast);
-  for(let i=pool.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]; }
-  let opts = pool.slice(0,3);
-  opts.push(c);
-  for(let i=opts.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]; }
-  return opts;
+  let pool = deck.filter(d => !(d.iast===c.iast && d.g===c.g));
+  pool = shuffle(pool);
+  let seen = new Set(); seen.add(c.iast+'|'+c.deva);
+  let unique = [];
+  for (let d of pool) {
+    let key = d.iast+'|'+d.deva;
+    if (!seen.has(key)) { seen.add(key); unique.push(d); }
+    if (unique.length>=3) break;
+  }
+  let opts = [...unique, c];
+  return shuffle(opts);
 }
 
 function checkMC(btn, isCorrect) {
   total++;
-  document.querySelectorAll('.mc-options button').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.mc-options button').forEach(b => b.disabled=true);
   const fb = document.getElementById('fb');
   if (isCorrect) {
     score++; btn.classList.add('correct');
     fb.className='feedback ok'; fb.textContent='Correct!';
   } else {
     btn.classList.add('wrong');
-    document.querySelectorAll('.mc-options button').forEach(b=>{
-      if(b.textContent.includes(cur().iast)) b.classList.add('correct');
+    const c = cur();
+    document.querySelectorAll('.mc-options button').forEach(b => {
+      if (b.textContent.includes(c.iast) && b.querySelector('.opt-deva').textContent===c.deva) b.classList.add('correct');
     });
     fb.className='feedback nope'; fb.textContent=`Nope \u2014 it\u2019s ${cur().deva} (${cur().iast})`;
   }
@@ -478,32 +533,27 @@ function insertChar(targetId, ch) {
 
 function advance() { idx++; render(); }
 
-// ===== ENCLITIC TOGGLE (for flash/mc/type) =====
-// Long-press the title to toggle enclitics in drill modes
-document.querySelector('h1').addEventListener('dblclick', function(){
-  includeEncl = !includeEncl;
-  this.style.textShadow = includeEncl ? '0 0 12px var(--accent)' : 'none';
-  if (mode!=='write') { buildDeck(); render(); }
-});
-
 // ===== REFERENCE TABLE =====
 function toggleRef() {
-  const t = document.getElementById('refTable');
+  const a = document.getElementById('refArea');
   const tog = document.getElementById('refToggle');
-  t.classList.toggle('hidden');
-  tog.innerHTML = t.classList.contains('hidden') ? '&#x25B6; Show full paradigm table' : '&#x25BC; Hide paradigm table';
+  a.classList.toggle('hidden');
+  tog.innerHTML = a.classList.contains('hidden') ? '&#x25B6; Show full paradigm table' : '&#x25BC; Hide paradigm table';
+  if (!a.classList.contains('hidden')) buildRefTable();
+}
+
+function setRefGender(g) {
+  refGender = g;
+  document.querySelectorAll('.ref-gender-tabs button').forEach(b => b.classList.toggle('active', b.dataset.rg===g));
+  buildRefTable();
 }
 
 function buildRefTable() {
+  let D = ALL_DATA[refGender];
   let h = '<tr><th>Vibhakti</th><th>Singular</th><th>Dual</th><th>Plural</th></tr>';
   for (let c=0;c<7;c++) {
     h += `<tr><th>${CASES[c]}</th>`;
-    for (let n=0;n<3;n++) {
-      let enc = ENCL[c][n];
-      h += `<td><span class="d">${FORMS[c][n][1]}</span><br>${FORMS[c][n][0]}`;
-      if (enc) h += `<span class="enc">encl: ${enc[1]} (${enc[0]})</span>`;
-      h += '</td>';
-    }
+    for (let n=0;n<3;n++) h += `<td><span class="d">${D[c][n][1]}</span><br>${D[c][n][0]}</td>`;
     h += '</tr>';
   }
   document.getElementById('refTable').innerHTML = h;
